@@ -23,9 +23,17 @@ def validate_artifact(artifact_type: str, text: str) -> ValidationResponse:
 
     try:
         parsed = json.loads(cleaned)
+
+        # Extra safety: ensure required keys exist
+        required_keys = ["title_validation", "invest", "vague_terms", "score", "status"]
+        for key in required_keys:
+            if key not in parsed:
+                raise ValueError(f"Missing key: {key}")
+
         validated = ValidationResponse(**parsed)
         return validated
 
     except Exception as e:
         print("JSON Parsing Failed:", cleaned)
         raise ValueError(f"Invalid LLM JSON output: {e}")
+
